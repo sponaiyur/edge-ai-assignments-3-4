@@ -1,0 +1,27 @@
+# Wokwi automation scenario: does the firmware boot and answer its text commands?
+# Run (needs a Wokwi CI token, not set up yet):  wokwi-cli wokwi --scenario wokwi/smoke.test.yaml --timeout 60000
+# Commands are sent as byte arrays so the trailing newline (10) is explicit.
+# This checks wiring of commands and model-header integration ONLY. It checks no timing.
+name: 'Doorbell sketch smoke test (simulator build)'
+version: 1
+author: 'Team 15'
+steps:
+  - delay: 1500ms
+  # PING\n
+  - write-serial: [80, 73, 78, 71, 10]
+  - wait-serial: 'PONG'
+  # INFO\n  (model name depends on which model.h was compiled in)
+  - write-serial: [73, 78, 70, 79, 10]
+  - wait-serial: 'INFO model='
+  # KERNEL c\n
+  - write-serial: [75, 69, 82, 78, 69, 76, 32, 99, 10]
+  - wait-serial: 'OK kernel=c'
+  # BENCH n=5 cold=0\n  (runs the forward pass on the built-in test pattern)
+  - write-serial: [66, 69, 78, 67, 72, 32, 110, 61, 53, 32, 99, 111, 108, 100, 61, 48, 10]
+  - wait-serial: 'BENCH n=5 cold=0'
+  # PLACE psram\n  (needs psramSize/psramType in diagram.json)
+  - write-serial: [80, 76, 65, 67, 69, 32, 112, 115, 114, 97, 109, 10]
+  - wait-serial: 'OK place=psram'
+  # PLACE flash\n
+  - write-serial: [80, 76, 65, 67, 69, 32, 102, 108, 97, 115, 104, 10]
+  - wait-serial: 'OK place=flash'

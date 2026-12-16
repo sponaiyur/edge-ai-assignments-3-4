@@ -1,0 +1,10 @@
+# Wokwi project for the doorbell sketch: SIMULATOR build only.
+# build/sim/ is compiled with USB CDC On Boot DISABLED (Serial = UART0, which Wokwi's serial
+# monitor reads). Never flash build/sim/ to the real board, and never point this file at build/board/.
+[wokwi]
+version = 1
+firmware = 'build/sim/doorbell_gesture.ino.merged.bin'
+elf = 'build/sim/doorbell_gesture.ino.elf'
+# Optional: expose the simulated UART as an RFC2217 server on localhost:4000.
+# Note: board_link.py opens serial.Serial(port), which does not accept rfc2217:// URLs.
+rfc2217ServerPort = 4000
