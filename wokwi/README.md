@@ -48,7 +48,7 @@ that folder if it appears.
 | Team float model: `export_model.py model_float.npz --out <scratch copy>/model.h`, board build of that scratch copy | compiles: 487,924 B program (37%), 35,472 B globals. The committed `doorbell_gesture/model.h` was not touched. |
 | ptq8 / ptq2 / qat2 headers | **not checked here** on 2026-12-11: the `.npz` files did not exist yet. They were added in commit `0124b77`; all three were then exported, uploaded and run on the physical board (`results_*.json`, commit `332b4e3`), which is stronger evidence than a compile check |
 | `doorbell_gesture/` file hashes before and after both builds | unchanged |
-| Simulator run of `smoke.test.yaml` | **not run**: needs a Wokwi login/CI token (`wokwi-cli` is not installed) |
+| Simulator run of `smoke.test.yaml` | **passed on 2026-12-17** (see below) |
 
 The board build's `sdkconfig` contains `CONFIG_ESP32S3_DATA_CACHE_32KB=y`. That is a configuration
 fact about the build, not a measurement. It is relevant to Q7, because an int8 model's weights and
@@ -58,18 +58,37 @@ biases are 41,048 bytes, more than 32 KB.
 
 - `diagram.json`: one `board-esp32-s3-devkitc-1` with `psramSize: 8`, `psramType: octal` (so `PLACE psram`
   and `BENCH cold=1` have PSRAM to use) and UART0 wired to the serial monitor. The `esp:TX`/`esp:RX` pin
-  names follow Wokwi's general pattern. The S3 board's docs page could not be loaded to confirm them.
+  names follow Wokwi's general pattern; the 2026-12-17 smoke test confirmed they work.
 - `wokwi.toml`: simulator firmware `build/sim/doorbell_gesture.ino.merged.bin` plus ELF.
 - `smoke.test.yaml`: PING, INFO, KERNEL c, BENCH n=5, PLACE psram, PLACE flash. It sends byte arrays so
-  the newline is explicit. Wokwi's scenario format is marked alpha, so this needs one real run to confirm.
+  the newline is explicit. Wokwi's scenario format is marked alpha; the 2026-12-17 run confirmed it works.
 
-## How to run it (not done yet)
+## Smoke test result (2026-12-17)
 
-VS Code with the Wokwi extension: open this `wokwi/` folder and start the simulator. Or, with a token
-in `WOKWI_CLI_TOKEN`:
+Run from this `wokwi/` folder on the **sim** build: `wokwi-cli . --scenario smoke.test.yaml`. **Passed.**
+
+| Step | Result |
+|---|---|
+| PING | PONG |
+| INFO | demo model, 8 MB PSRAM |
+| KERNEL c | OK |
+| BENCH | OK |
+| PLACE psram / PLACE flash | OK |
+
+Open questions, now answered:
+- PSRAM emulation: **works** (INFO reports 8 MB PSRAM and `PLACE psram` returns OK).
+- `esp:TX`/`esp:RX` pin names: **confirmed working**.
+- SIMD kernel: **not tested**. The scenario only uses kernel `c`.
+
+The simulated `BENCH` time (~62,883 µs) is **not valid evidence**. The physical board measured ~3,260 µs (kernel `c`, SRAM, warm) for the team int8 models; the simulator ran the demo-model build, so the two numbers are not even for the same model.
+
+## How to run it
+
+VS Code with the Wokwi extension: open this `wokwi/` folder and start the simulator. Or, from this folder,
+with a Wokwi CI token set in the `WOKWI_CLI_TOKEN` environment variable (never commit the token):
 
 ```
-wokwi-cli wokwi --scenario wokwi/smoke.test.yaml --timeout 60000
+wokwi-cli . --scenario smoke.test.yaml
 ```
 
 After a new `model.h` is exported, rebuild **sim** before simulating. The simulator runs whatever

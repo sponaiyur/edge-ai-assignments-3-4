@@ -49,7 +49,11 @@ Python. arduino-cli and the esp32 core were already present before this session.
 - Board build (`CDCOnBoot=cdc,PSRAM=opi`) and simulator build (`CDCOnBoot=default,PSRAM=opi`) both
   compiled with the sketch as committed on 2026-12-11 (demo `model.h`; commit `332b4e3` later replaced it with the `qat2` model). A scratch copy with the team float model also
   compiles. Details: `wokwi/README.md`.
-- No `wokwi-cli` and no Wokwi login: the simulator smoke test has **not** been run.
+- 2026-12-17: Wokwi smoke test **passed** (`wokwi-cli . --scenario smoke.test.yaml`, run in `wokwi/` on the
+  simulator build). PING returned PONG; INFO showed the demo model with 8 MB PSRAM; KERNEL c, BENCH and
+  PLACE psram/flash all returned OK. PSRAM emulation works and the `esp:TX`/`esp:RX` pin names work.
+  The SIMD kernel was not tested (the scenario only uses kernel `c`). Details: `wokwi/README.md`.
+- The simulated `BENCH` time (~62,883 µs) is **not valid evidence**. The physical board measured ~3,260 µs (kernel `c`, SRAM, warm) for the team int8 models; the simulator ran the demo-model build, so the two numbers are not even for the same model.
 - The serial port was not used. No board was connected or flashed from this laptop.
 
 ## Errors and fixes
@@ -60,5 +64,5 @@ Python. arduino-cli and the esp32 core were already present before this session.
 | `TEAMS.csv` was missing from the new repo at first (Members 1 and 2) | got team number 15 from the team |
 | Laptop Python is 3.13.9, but README asks for 3.10–3.12 | none needed: the notebook ran fine locally anyway; nothing installed |
 | First Wokwi simulator build accidentally put an 18 MB build folder inside `doorbell_gesture/` | deleted it, and changed the build command so output goes to `wokwi/build/` (git-ignored) |
-| Wokwi smoke test not run (needs a Wokwi login) | only compile checks done |
+| Wokwi smoke test could not run on 2026-12-11 (needs a Wokwi login) | run on 2026-12-17 with `wokwi-cli . --scenario smoke.test.yaml`: passed |
 | Re-running the notebook on another machine gave slightly different QAT results (8-bit 0.950 vs 0.958, 2-bit 0.833 vs 0.825) | the three quantised `.npz` files were generated once on my laptop and must not be regenerated elsewhere |
