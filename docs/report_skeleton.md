@@ -1,8 +1,8 @@
 # [[Report title]]: The Doorbell That Reads Your Hand
 
 AI255TBD Edge AI · Assignments 3 and 4 (combined) · **Team 15 "Perceptron"**
-Members: [[Member 1 name]] · [[Member 2 name]] · [[Member 3 name]] · [[Member 4 name]]
-Video link: [[Google Drive link, "anyone with the link"]] · GitHub: [[repo link]] · Commit measured: [[sha]]
+Members: Anushka Sharan (Member 1) · Anushka Sharan (Member 2) · [[Member 3 name]] · [[Member 4 name]]
+Video link: [[Google Drive link, "anyone with the link"]] · GitHub: https://github.com/sponaiyur/edge-ai-assignments-3-4 · Commit measured: [[sha]]
 
 > Skeleton covering every item in README §4.2. Replace each `[[...]]`. All numbers for Tasks 6–9 must
 > come from the physical board (`results_*.json`), never from Wokwi. Before exporting the PDF, check
@@ -15,10 +15,15 @@ Video link: [[Google Drive link, "anyone with the link"]] · GitHub: [[repo link
 
 ## 2. Task 1: The sensor
 **Figure 1: `gestures.png`** (gesture plot)
-**Q1.** [[Member 1]]
+**Q1.** (Member 1, Anushka Sharan; from `gestures.png`)
+Idle is nearly flat with small noise; the accelerometer still reads about 1 g, never 0, because gravity always acts on it.
+Wave is a repeated sideways swing with a strong z gyro signal. Circle is smooth x and y acceleration a quarter-cycle out of phase.
+Shake is fast, large swings that keep going for the whole window. Knock is a few short, sharp impacts separated by quiet gaps.
+Tilt is one slow change in the direction of gravity, with gyro activity only while the hand is turning.
+Knock and shake differ as burst-then-quiet versus continuous oscillation; tilt differs from the rest by a lasting shift in the accelerometer baseline.
 
 ## 3. Task 2: The float model
-600 → 64 → 32 → 6, 40,742 parameters, 162,968 bytes float32. Held-out accuracy: [[0.933 / 112 of 120]].
+600 → 64 → 32 → 6, 40,742 parameters, 162,968 bytes float32. Held-out accuracy: 0.933 (112 of 120).
 
 ## 4. Task 3: Quantiser
 8-bit check: float [[ ]] vs int8 PTQ [[ ]], same answer on [[ ]]% of windows.

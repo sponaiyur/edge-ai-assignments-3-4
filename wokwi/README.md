@@ -38,12 +38,15 @@ that folder if it appears.
 
 ## What was checked (2026-12-11)
 
+> Update 2026-12-17: the committed `doorbell_gesture/model.h` is now the team `qat2` model (commit `332b4e3`),
+> not the demo model. The compile sizes below are for the sketch as it was on 2026-12-11 and were not re-run.
+
 | Check | Result |
 |---|---|
 | Board build, sketch as committed (`model.h` = **demo** model) | compiles: 368,088 B program (28%), 29,368 B globals |
 | Sim build, same sketch | compiles: 344,571 B program (26%), 28,644 B globals |
 | Team float model: `export_model.py model_float.npz --out <scratch copy>/model.h`, board build of that scratch copy | compiles: 487,924 B program (37%), 35,472 B globals. The committed `doorbell_gesture/model.h` was not touched. |
-| ptq8 / ptq2 / qat2 headers | **not checked**: those `.npz` files do not exist in the repo yet |
+| ptq8 / ptq2 / qat2 headers | **not checked here** on 2026-12-11: the `.npz` files did not exist yet. They were added in commit `0124b77`; all three were then exported, uploaded and run on the physical board (`results_*.json`, commit `332b4e3`), which is stronger evidence than a compile check |
 | `doorbell_gesture/` file hashes before and after both builds | unchanged |
 | Simulator run of `smoke.test.yaml` | **not run**: needs a Wokwi login/CI token (`wokwi-cli` is not installed) |
 

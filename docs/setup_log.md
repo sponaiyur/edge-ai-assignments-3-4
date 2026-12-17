@@ -1,4 +1,8 @@
-# Setup log: Member 2 laptop (macOS), 2026-12-11
+# Setup log: Anushka's laptop (macOS), 2026-12-11
+
+> Updated 2026-12-17 against commit `332b4e3`: the three quantised `.npz` files (commit `0124b77`) and the
+> four `results_*.json` plus `placement.png` and `verdict.png` (commit `332b4e3`) are now in the repo.
+> Lines below dated 2026-12-11 describe the repo as it was that day.
 
 This records only what actually happened on this machine. Nothing was installed or changed in the system
 Python. arduino-cli and the esp32 core were already present before this session.
@@ -12,15 +16,18 @@ Python. arduino-cli and the esp32 core were already present before this session.
 
 ## Notebook ran fine locally (on a scratch copy, not in the repo)
 - Executed `doorbell_gesture.ipynb` end to end with `jupyter nbconvert --execute`, **twice**, in a copy of
-  the repo in a temp folder. No errors. Tasks 6–9 cells only print "missing board results" because no
-  `results_*.json` exist.
+  the repo in a temp folder. No errors. Tasks 6–9 cells only printed "missing board results" because no
+  `results_*.json` existed yet on 2026-12-11. They were added later in commit `332b4e3`.
 - Python 3.13.9 caused no problem.
 - `model_float.npz` produced by the run is **byte-identical** to the committed one
   (sha256 `c5bd819d3fb7cde0a6f611e1e7ce665bca3d5f63b02980a6a66d2ad8a03a7bca`).
-- The two local runs gave identical ptq2 and qat2 files (same sha256), so on one machine the notebook is deterministic.
-- **But the result differs from the committed notebook outputs** (made on another member's machine):
+- The two local runs gave identical ptq2 and qat2 files (same sha256), so on the same machine the notebook is deterministic.
+- **But the result differs from Shraddha's original committed outputs** (commit 0e51815, made on her
+  machine). In commit 0124b77 those outputs were replaced by the ones generated on my laptop. The three
+  quantised `.npz` files in the repo (`model_ptq8.npz`, `model_ptq2.npz`, `model_qat2.npz`) also come from my
+  laptop and must not be regenerated on another machine.
 
-  | | committed outputs | this laptop |
+  | | Shraddha's machine (commit 0e51815, replaced) | my laptop (committed in 0124b77) |
   |---|---|---|
   | Task 3 "8-bit largest error" | 0.0011594379 | 0.0011594044 |
   | QAT 8 / 6 / 4 / 3 / 2-bit | 0.958 / 0.958 / 0.950 / 0.933 / 0.825 | 0.950 / 0.958 / 0.942 / 0.950 / 0.833 |
@@ -40,7 +47,7 @@ Python. arduino-cli and the esp32 core were already present before this session.
 ## Arduino / Wokwi
 - arduino-cli 1.6.0 (Homebrew), esp32 core **3.3.12**: already installed, nothing added.
 - Board build (`CDCOnBoot=cdc,PSRAM=opi`) and simulator build (`CDCOnBoot=default,PSRAM=opi`) both
-  compile with the committed sketch (demo `model.h`). A scratch copy with the team float model also
+  compiled with the sketch as committed on 2026-12-11 (demo `model.h`; commit `332b4e3` later replaced it with the `qat2` model). A scratch copy with the team float model also
   compiles. Details: `wokwi/README.md`.
 - No `wokwi-cli` and no Wokwi login: the simulator smoke test has **not** been run.
 - The serial port was not used. No board was connected or flashed from this laptop.
@@ -50,3 +57,8 @@ Python. arduino-cli and the esp32 core were already present before this session.
 |---|---|
 | `timeout` command not found on macOS when wrapping `jupyter nbconvert` | ran without it |
 | First version of `check_submission.py` counted Task 6/7/9 cells as "has outputs" even when they only printed "missing board results" (found by a fault-injection test) | the check now requires a row for every model in the printed output |
+| `TEAMS.csv` was missing from the new repo at first (Members 1 and 2) | got team number 15 from the team |
+| Laptop Python is 3.13.9, but README asks for 3.10–3.12 | none needed: the notebook ran fine locally anyway; nothing installed |
+| First Wokwi simulator build accidentally put an 18 MB build folder inside `doorbell_gesture/` | deleted it, and changed the build command so output goes to `wokwi/build/` (git-ignored) |
+| Wokwi smoke test not run (needs a Wokwi login) | only compile checks done |
+| Re-running the notebook on another machine gave slightly different QAT results (8-bit 0.950 vs 0.958, 2-bit 0.833 vs 0.825) | the three quantised `.npz` files were generated once on my laptop and must not be regenerated elsewhere |
