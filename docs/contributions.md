@@ -7,7 +7,7 @@ what each person **actually** did. Nothing here has been filled in on anyone's b
 |---|---|---|---|---|---|
 | 1 | Anushka Sharan | Data and baseline (Tasks 1–2) | Gesture plot; float baseline (accuracy 0.933, 40,742 params); `TEAM = 15` setup. Also covered Member 2 (next row). Also generated `model_ptq8.npz`, `model_ptq2.npz` and `model_qat2.npz` on my laptop. | `model_ptq8.npz`, `model_ptq2.npz`, `model_qat2.npz` (commit 0124b77) | [[ ]] |
 | 2 | Anushka Sharan (Member 1, covering this role) | Validation and coordination (supports 6–9, report, submission) | Submission checker; report skeleton; submission checklist; Wokwi compile pre-validation. | `scripts/check_submission.py` | [[ ]] |
-| 3 | [[ask teammate]] | Quantisation and models (Tasks 3–5) | [[ ]] | [[ ]] | [[ ]] |
+| 3 | Shraddha | Quantisation and models (Tasks 3–5) | Implemented symmetric per-tensor weight quantisation, activation calibration, int32 bias quantisation and integer-only inference. Validated 8-bit PTQ against the float baseline; evaluated PTQ at 8, 6, 4, 3 and 2 bits; implemented fake quantisation using STE and performed QAT. Generated the PTQ-versus-QAT comparison plot and exported the deployment models. | Commit `0e51815` — `doorbell_gesture.ipynb`, `ptq_vs_qat.png`. Model artefacts: `model_ptq8.npz`, `model_ptq2.npz`, `model_qat2.npz`.  | Explain the quantisation pipeline, how scales and int32 biases are used in integer inference, the difference between PTQ and QAT, and the effect of reducing weight precision on accuracy. |
 | 4 | [[ask teammate]] | Board deployment and hardware analysis (Tasks 6–9) | [[ ]] | [[ ]] | [[ ]] |
 
 Notes for whoever fills this in:
