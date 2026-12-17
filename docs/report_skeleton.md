@@ -2,7 +2,7 @@
 
 AI255TBD Edge AI · Assignments 3 and 4 (combined) · **Team 15 "Perceptron"**
 Members: Anushka Sharan (Member 1) · Anushka Sharan (Member 2) · Shraddha PS (Member 3) · [[Member 4 name]]
-Video link: [[Google Drive link, "anyone with the link"]] · GitHub: https://github.com/sponaiyur/edge-ai-assignments-3-4 · Commit measured: [[sha]]
+Video link: [[Google Drive link, "anyone with the link"]] · GitHub: https://github.com/sponaiyur/edge-ai-assignments-3-4 · Commit measured: 332b4e3
 
 > Skeleton covering every item in README §4.2. Replace each `[[...]]`. All numbers for Tasks 6–9 must
 > come from the physical board (`results_*.json`), never from Wokwi. Before exporting the PDF, check
