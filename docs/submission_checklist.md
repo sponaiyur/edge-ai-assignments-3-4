@@ -1,7 +1,7 @@
 # Team 15 "Perceptron": submission checklist
 
 **Deadline: Sunday 13 December 2026, 11:59 PM (passed as of 17 Dec; check Classroom for an extension)** (Google Form on Classroom).
-Maintained by Member 2 (task_split.md §4 rule 4). State as audited on **2026-12-17** against commit `332b4e3` (latest commit; the doc edits made on 2026-12-17 are not committed yet).
+Maintained by Member 2 (task_split.md §4 rule 4). State as audited on **2026-12-17** against HEAD `b40629b`. The notebook, `.npz`, `results_*.json`, plots and sketch have not changed since `332b4e3`; later commits (c97e984, 6251ad7, 0342451, b40629b) changed only `docs/` and `wokwi/README.md`. A second pass of doc edits on 2026-12-17 (report tables, this checklist, LLM log, contributions, predictions table format) is not committed yet.
 Re-check anytime with: `python -B scripts/check_submission.py`
 
 Status key: ✅ done · 🟡 partly done · ❌ not started / missing · ❓ unknown, owner to confirm
@@ -11,8 +11,8 @@ Status key: ✅ done · 🟡 partly done · ❌ not started / missing · ❓ unk
 | # | Deliverable | Owner | Status | What is still needed |
 |---|---|---|---|---|
 | D1 | **Video, 3–5 min**, Google Drive, "anyone with the link" | Member 2 coordinates; Member 4 runs the board; **every member speaks** | ❓ | Board runs for all four models are done (`results_*.json`, commit `332b4e3`). The video itself is not recorded in the repo: confirm with the team that it is recorded, shows the board running at least `ptq2` and `qat2` with `INFO` and `run_on_board.py` finishing, and that every member speaks. |
-| D2 | **PDF report** (structure: `docs/report_skeleton.md`) | Member 2 assembles; section owners below | 🟡 | Q1 drafted in `docs/report_skeleton.md`; Q2–Q13 drafted in the notebook; all 4 plots and the Task 6–9 tables exist (notebook outputs). Still outstanding: copying Q2–Q13 and the tables into the report, TODO explanations, "what broke", the Member 3 and 4 LLM log and contributions rows, video link, commit sha |
-| D3 | **GitHub link** | Member 2 checks; file owners commit | ✅ | All required files are committed and `scripts/check_submission.py` gives 47 pass, 0 warn, 0 fail (2026-12-17). The doc edits of 2026-12-17 still need committing |
+| D2 | **PDF report** (structure: `docs/report_skeleton.md`) | Member 2 assembles; section owners below | 🟡 | Q1 drafted in `docs/report_skeleton.md`; Q2–Q13 drafted in the notebook; Tables 1–5 and the Task 3 check copied into `docs/report_skeleton.md` from the notebook outputs; "what broke" has the Member 1/2/3 rows. Still outstanding: copying the final Q2–Q13 wording into the report, the five TODO explanations (Member 3), Member 4's "what broke", LLM log and contributions rows, Member 4's name and tool versions, every member's video part, video link, final commit sha |
+| D3 | **GitHub link** | Member 2 checks; file owners commit | ✅ | All required files are committed and `scripts/check_submission.py` gives 47 pass, 0 warn, 0 fail (2026-12-17, HEAD `b40629b`). The second pass of doc edits of 2026-12-17 still needs committing |
 
 ## 2. GitHub contents (D3)
 
@@ -64,8 +64,8 @@ Status key: ✅ done · 🟡 partly done · ❌ not started / missing · ❓ unk
 | Piece | Owner | Status |
 |---|---|---|
 | Five TODO functions explained line by line (TODO 1, 2a, 2b, 3, 4) | Member 3 (author), all must understand | ❌ |
-| What broke and how it was fixed | everyone → Member 2 collects (`docs/setup_log.md` has M2's part) | 🟡 |
-| LLM log (`docs/llm_log.md`) | everyone fills own rows → Member 2 | 🟡 Member 1/2 rows filled; Member 3 and 4 rows missing |
+| What broke and how it was fixed | everyone → Member 2 collects | 🟡 Member 1/2 rows (from `docs/setup_log.md`) and Member 3's `torch.clamp` fix are in `docs/report_skeleton.md` §11; Member 4 rows missing |
+| LLM log (`docs/llm_log.md`) | everyone fills own rows → Member 2 | 🟡 Member 1/2 rows filled; Member 3 rows added in 0342451; Member 4 rows missing; the `docs/member1-handoff.md` author's AI-assistance row missing |
 | Task 7/8 predictions recorded before results | Member 2 | ✅ `docs/task7_8_predictions.md` (2026-12-11 18:29 +0530, before any results existed); "Actual" and "Right?" filled from `results_*.json` on 2026-12-17 |
-| Who did what (`docs/contributions.md`) | everyone fills own row → Member 2 | 🟡 Member 1/2 rows filled; Member 3 and 4 rows and all "Video part" cells missing |
-| Wokwi pre-validation notes | Member 2 | ✅ `wokwi/README.md` (compile-only; simulator run not done) |
+| Who did what (`docs/contributions.md`) | everyone fills own row → Member 2 | 🟡 Member 1/2 and Member 3 rows filled (Member 3 in 0342451, including its video part); Member 4 row, Member 4's name, and the Member 1/2 "Video part" cells missing |
+| Wokwi pre-validation notes | Member 2 | ✅ `wokwi/README.md`: compile checks (2026-12-11) and simulator smoke test passed (2026-12-17); no Wokwi timing used as evidence |

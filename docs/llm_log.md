@@ -15,16 +15,22 @@ Paste prompts and answers as they really were (shortened is fine), and say plain
 | 7 | 2026-12-11 | Shraddha (Member 3) | ChatGPT (GPT-6) | PTQ versus QAT evaluation | Help interpret the accuracy difference between low-bit PTQ and QAT and explain why QAT improves performance. | Explained that 2-bit quantisation severely restricts the available weight values, while QAT allows the model to adapt to quantisation noise during training through the STE. | Verified against the experimental results: float baseline 93.3%, PTQ2 55.0%, and QAT2 82.5%. The results supported the improvement from QAT, rather than relying only on the theoretical explanation. | Yes, for interpretation and report preparation; results came from our experiments. |
 
 Reminders:
-- The **Task 7/8 prediction** the README asks for is recorded in `docs/task7_8_predictions.md`. Whoever
-  ran it fills the tool/prompt fields there and adds a row here. After the board runs, note which predictions were wrong.
+- Done: the **Task 7/8 prediction** the README asks for is in `docs/task7_8_predictions.md` (row 1 above),
+  with the tool and prompt filled in and each prediction marked right or wrong against `results_*.json`.
 - The `fake_quant` docstring says "Ask an LLM why this one line does both jobs". If someone did, log it.
-- `docs/member1-handoff.md` says AI assistance was used for Member 1's checks and wording. Member 1 to add
-  those rows.
+- `docs/member1-handoff.md` (committed by `rheaparthiban` in c46b8d2) says AI assistance checked the dataset and
+  checkpoint, ran the NumPy verification and drafted the notebook observations. Its author to add that row.
+- Member 4 rows (board deployment, Tasks 6–9) are still missing.
 
 ## Where the LLM was wrong (summary for the report)
 - Claude (claude.ai chat) cited the suggested folder layout as README §5; it is actually `docs/task_split.md` §5.
 - Claude (claude.ai chat) told me to copy a 4-cell scratch notebook over the real 37-cell notebook, which would
   have deleted Tasks 3–9. Claude Code refused, and we copied only the outputs into the matching cells instead.
+- Claude Code's Task 7/8 predictions (row 1): P8.2 was wrong (it said `ansi` would be about as fast as `c`, 0.8–1.3x;
+  the board measured 1.36–1.46x faster). It also underestimated int8 kernel `c` time by about 3–11x (P7.6) and
+  expected fewer 2-bit disagreements with `c` than measured (P8.4: ptq2 106/120, qat2 114/120).
+- Claude Code (row 3): its first Wokwi build put an 18 MB build folder inside `doorbell_gesture/`, and its first
+  `check_submission.py` had two bugs that its own fault-injection tests exposed. Both were caught and fixed.
 - Task allocation: The initial task split did not sufficiently distinguish validation/documentation responsibilities from quantisation and hardware deployment. I (ChatGPT GPT-6) corrected the allocation to give each member a clearer, non-overlapping responsibility.
 - Implementation and data-type handling: During fake quantisation, the suggested implementation encountered a torch.clamp TypeError because a NumPy scalar was being passed into a PyTorch operation. We traced the issue to the scale's data type and resolved it using torch.as_tensor.
 - Quantisation required experimental verification: The implementation guidance was not treated as proof of correctness. The integer-only forward pass and 8-bit PTQ were checked against the float baseline before proceeding to lower bit-width experiments. This was important because errors in scale handling, bias quantisation or integer arithmetic could otherwise produce misleading accuracy results.

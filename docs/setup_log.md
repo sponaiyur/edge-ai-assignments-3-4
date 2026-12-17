@@ -2,7 +2,9 @@
 
 > Updated 2026-12-17 against commit `332b4e3`: the three quantised `.npz` files (commit `0124b77`) and the
 > four `results_*.json` plus `placement.png` and `verdict.png` (commit `332b4e3`) are now in the repo.
-> Lines below dated 2026-12-11 describe the repo as it was that day.
+> Lines below dated 2026-12-11 describe the repo as it was that day. Re-checked against HEAD `b40629b`: later
+> commits changed only `docs/` and `wokwi/README.md`; pyserial is still not installed, and the root
+> `__pycache__/` and the old flat `wokwi/build/` files are still present (all ignored by git).
 
 This records only what actually happened on this machine. Nothing was installed or changed in the system
 Python. arduino-cli and the esp32 core were already present before this session.
