@@ -1,7 +1,7 @@
 # The Doorbell That Reads Your Hand
 
 AI255TBD Edge AI · Assignments 3 and 4 (combined) · **Team 15 "Perceptron"**
-Members: Anushka Sharan (Member 1, also covered Member 2) · Shraddha PS (Member 3) · Rhea Parthiban (Member 4)
+Members: Anushka Sharan (Member 1) · Varsha VS (Member 2) · Shraddha PS (Member 3) · Rhea Parthiban (Member 4)
 Video link: pending the final shared Google Drive link · GitHub: https://github.com/sponaiyur/edge-ai-assignments-3-4 · Commit measured: 332b4e3
 
 Hardware measurements in Tasks 6–9 come from the physical board result files.
@@ -273,7 +273,12 @@ Rows 1–6 draw on `docs/setup_log.md`. Rows 7–9 draw on the quantisation and 
 The [team LLM log](llm_log.md) records each question, the advice and how we checked it. For deployment, Codex helped identify the gesture sketch, troubleshoot COM/UART and the partition scheme, explain the checkpoint export workflow, and draft demo narration. The initial setup assumed native USB and omitted the partition setting. The working setup used COM/UART and a built-in scheme. We checked the final performance claims against the board result files.
 
 ## 13. Who did what
-Rhea Parthiban (Member 4) configured the physical ESP32-S3; uploaded and measured float, PTQ8, PTQ2 and QAT2; checked board predictions against NumPy; and analysed the memory-placement and ESP-NN kernel results. She prepared the PTQ2 and QAT2 board demonstration and the PTQ8 shipping recommendation. See the [team contributions](contributions.md) for the other roles and supporting files.
+- **Anushka Sharan (Member 1) — Data and baseline.** Set up the Team 15 data, produced the gesture plots, and ran the float baseline. Generated the deployment checkpoints from the team notebook and helped with the initial Wokwi validation, submission checker and Task 7–8 prediction log.
+- **Varsha VS (Member 2) — Validation and coordination.** Owns reviewing the Wokwi pre-validation evidence, checking the reproducibility of model and result files, coordinating the report and LLM log, and checking the demo video, its sharing settings and the final submission checklist.
+- **Shraddha PS (Member 3) — Quantisation and models.** Implemented symmetric quantisation, activation calibration, int32 bias conversion, integer inference and QAT with the straight-through estimator. Checked 8-bit prediction agreement with float and compared PTQ with QAT across weight precisions.
+- **Rhea Parthiban (Member 4) — Physical board and hardware analysis.** Configured the ESP32-S3, uploaded and measured all four models, checked board predictions against NumPy, and compared memory placements and ESP-NN kernels. Prepared the PTQ2 and QAT2 board demonstration and the PTQ8 shipping recommendation.
+
+Supporting commits and files are listed in the [team contributions](contributions.md).
 
 ## Appendix: the four plots
 | Figure | File | Made by |

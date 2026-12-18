@@ -1,7 +1,7 @@
 # Team 15 "Perceptron": submission checklist
 
 **Deadline: Sunday 13 December 2026, 11:59 PM (passed as of 17 Dec; check Classroom for an extension)** (Google Form on Classroom).
-Maintained by Member 2. This checklist includes the Member 4 documentation and the completed Markdown report draft.
+Maintained by Varsha VS (Member 2). This checklist includes the Member 4 documentation and the Markdown report.
 Re-check anytime with: `python -B scripts/check_submission.py`
 
 Status key: ✅ done · 🟡 partly done · ❌ not started / missing · ❓ unknown, owner to confirm
