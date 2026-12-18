@@ -1,7 +1,7 @@
 # Team 15 "Perceptron": submission checklist
 
 **Deadline: Sunday 13 December 2026, 11:59 PM (passed as of 17 Dec; check Classroom for an extension)** (Google Form on Classroom).
-Maintained by Member 2 (task_split.md §4 rule 4). State as audited on **2026-12-17** against HEAD `b40629b`. The notebook, `.npz`, `results_*.json`, plots and sketch have not changed since `332b4e3`; later commits (c97e984, 6251ad7, 0342451, b40629b) changed only `docs/` and `wokwi/README.md`. A second pass of doc edits on 2026-12-17 (report tables, this checklist, LLM log, contributions, predictions table format) is not committed yet.
+Maintained by Member 2. This checklist includes the Member 4 documentation and the completed Markdown report draft.
 Re-check anytime with: `python -B scripts/check_submission.py`
 
 Status key: ✅ done · 🟡 partly done · ❌ not started / missing · ❓ unknown, owner to confirm
@@ -11,8 +11,8 @@ Status key: ✅ done · 🟡 partly done · ❌ not started / missing · ❓ unk
 | # | Deliverable | Owner | Status | What is still needed |
 |---|---|---|---|---|
 | D1 | **Video, 3–5 min**, Google Drive, "anyone with the link" | Member 2 coordinates; Member 4 runs the board; **every member speaks** | ❓ | Board runs for all four models are done (`results_*.json`, commit `332b4e3`). The video itself is not recorded in the repo: confirm with the team that it is recorded, shows the board running at least `ptq2` and `qat2` with `INFO` and `run_on_board.py` finishing, and that every member speaks. |
-| D2 | **PDF report** (structure: `docs/report_skeleton.md`) | Member 2 assembles; section owners below | 🟡 | Q1 drafted in `docs/report_skeleton.md`; Q2–Q13 drafted in the notebook; Tables 1–5 and the Task 3 check copied into `docs/report_skeleton.md` from the notebook outputs; "what broke" has the Member 1/2/3 rows. Still outstanding: copying the final Q2–Q13 wording into the report, the five TODO explanations (Member 3), Member 4's "what broke", LLM log and contributions rows, Member 4's name and tool versions, every member's video part, video link, final commit sha |
-| D3 | **GitHub link** | Member 2 checks; file owners commit | ✅ | All required files are committed and `scripts/check_submission.py` gives 47 pass, 0 warn, 0 fail (2026-12-17, HEAD `b40629b`). The second pass of doc edits of 2026-12-17 still needs committing |
+| D2 | **PDF report** | Member 2 assembles | 🟡 | The Markdown report includes Q1–Q13, the five TODO explanations, experiment tables, troubleshooting and contributions. Add the final video link and verify the physical Arduino IDE/core versions if available, then export the PDF. |
+| D3 | **GitHub link** | Member 2 checks; file owners commit | ✅ | Required models, board results and notebook outputs are committed. |
 
 ## 2. GitHub contents (D3)
 
@@ -46,26 +46,26 @@ Status key: ✅ done · 🟡 partly done · ❌ not started / missing · ❓ unk
 | Q | Topic | Writer | Status |
 |---|---|---|---|
 | Q1 | Gestures in the plot; why accel is never zero | **Member 1** | ✅ drafted in `docs/report_skeleton.md` from notebook cell 5 and `gestures.png` |
-| Q2 | Scale and zero point | **Member 3** | 🟡 drafted in notebook |
-| Q3 | Why int32 bias in `in_scale*w_scale` units | **Member 3** | 🟡 drafted in notebook |
-| Q4 | Where PTQ broke | **Member 3** | 🟡 drafted in notebook |
-| Q5 | Why QAT recovers; STE forward/backward | **Member 3** | 🟡 drafted in notebook |
-| Q6 | Board vs `int_forward` with kernel c | **Member 4** | 🟡 drafted in notebook (cell 29) |
-| Q7 | Warm vs cold, cache size vs weight size | **Member 4**, co-write **Member 2** (suggested) | 🟡 drafted in notebook (cell 32). Fact to use: board build has a 32 KB data cache; int8 models are 41,048 B |
-| Q8 | What fits in SRAM; 2 MB model | **Member 4**, co-write **Member 2** (suggested) | 🟡 drafted in notebook (cell 32) |
-| Q9 | simd vs c vs ansi speed | **Member 4** | 🟡 drafted in notebook (cell 35) |
-| Q10 | Why ESP-NN disagrees sometimes, more at 2-bit | **Member 4** | 🟡 drafted in notebook (cell 35) |
-| Q11 | Why ESP-NN can't run float | **Member 4**, co-write **Member 2** (suggested) | 🟡 drafted in notebook (cell 35) |
-| Q12 | Packing 2-bit weights | **Member 4** | 🟡 drafted in notebook (cell 38) |
-| Q13 | Which version to ship, placement, kernel | **Member 4** leads, all contribute | 🟡 drafted in notebook (cell 38) |
+| Q2 | Scale and zero point | **Member 3** | ✅ included in the Markdown report |
+| Q3 | Why int32 bias in `in_scale*w_scale` units | **Member 3** | ✅ included in the Markdown report |
+| Q4 | Where PTQ broke | **Member 3** | ✅ included in the Markdown report |
+| Q5 | Why QAT recovers; STE forward/backward | **Member 3** | ✅ included in the Markdown report |
+| Q6 | Board vs `int_forward` with kernel c | **Member 4** | ✅ included in the Markdown report |
+| Q7 | Warm vs cold, cache size vs weight size | **Member 4**, co-write **Member 2** (suggested) | ✅ included in the Markdown report |
+| Q8 | What fits in SRAM; 2 MB model | **Member 4**, co-write **Member 2** (suggested) | ✅ included in the Markdown report |
+| Q9 | simd vs c vs ansi speed | **Member 4** | ✅ included in the Markdown report |
+| Q10 | Why ESP-NN disagrees sometimes, more at 2-bit | **Member 4** | ✅ included in the Markdown report |
+| Q11 | Why ESP-NN can't run float | **Member 4**, co-write **Member 2** (suggested) | ✅ included in the Markdown report |
+| Q12 | Packing 2-bit weights | **Member 4** | ✅ included in the Markdown report |
+| Q13 | Which version to ship, placement, kernel | **Member 4** leads, all contribute | ✅ included in the Markdown report |
 
 ## 4. Other report pieces
 
 | Piece | Owner | Status |
 |---|---|---|
-| Five TODO functions explained line by line (TODO 1, 2a, 2b, 3, 4) | Member 3 (author), all must understand | ❌ |
-| What broke and how it was fixed | everyone → Member 2 collects | 🟡 Member 1/2 rows (from `docs/setup_log.md`) and Member 3's `torch.clamp` fix are in `docs/report_skeleton.md` §11; Member 4 rows missing |
-| LLM log (`docs/llm_log.md`) | everyone fills own rows → Member 2 | 🟡 Member 1/2 rows filled; Member 3 rows added in 0342451; Member 4 rows missing; the `docs/member1-handoff.md` author's AI-assistance row missing |
+| Five TODO functions explained (TODO 1, 2a, 2b, 3, 4) | Member 3 (author), all must understand | ✅ Implementations and explanations included in the report draft |
+| What broke and how it was fixed | everyone → Member 2 collects | ✅ Includes setup, quantisation and Member 4 board troubleshooting |
+| LLM log (`docs/llm_log.md`) | everyone fills own rows → Member 2 | ✅ Includes all documented roles and the baseline verification handoff |
 | Task 7/8 predictions recorded before results | Member 2 | ✅ `docs/task7_8_predictions.md` (2026-12-11 18:29 +0530, before any results existed); "Actual" and "Right?" filled from `results_*.json` on 2026-12-17 |
-| Who did what (`docs/contributions.md`) | everyone fills own row → Member 2 | 🟡 Member 1/2 and Member 3 rows filled (Member 3 in 0342451, including its video part); Member 4 row, Member 4's name, and the Member 1/2 "Video part" cells missing |
+| Who did what (`docs/contributions.md`) | everyone fills own row → Member 2 | ✅ Contributions and planned video segments recorded |
 | Wokwi pre-validation notes | Member 2 | ✅ `wokwi/README.md`: compile checks (2026-12-11) and simulator smoke test passed (2026-12-17); no Wokwi timing used as evidence |
