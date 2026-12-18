@@ -10,7 +10,7 @@ Hardware measurements in Tasks 6–9 come from the physical board result files.
 - TEAM = 15; data: 600 train / 120 held-out windows, 100 samples × 6 channels int16 at 50 Hz.
 - Tool versions: notebook run (Tasks 1–6 outputs and the three quantised `.npz`, Anushka's laptop): Python 3.13.9,
   numpy 2.3.5, torch 2.12.1, matplotlib 3.10.6. Wokwi compile checks: arduino-cli 1.6.0, esp32 core 3.3.12.
-  Board runner (Member 4's Windows laptop): Python 3.11.6 and pyserial 3.5. Arduino IDE and ESP32 core versions for the physical upload were not recorded.
+  Board runner (Member 4's Windows laptop): Python 3.11.6 and pyserial 3.5. Physical upload (Member 4's Windows laptop, as reported by Rhea Parthiban): Arduino IDE 2.3.10, ESP32 core by Espressif Systems 3.3.12.
 - Physical board: ESP32-S3-DevKitC-1 N16R8, 240 MHz, ESP32S3 Dev Module, 16 MB flash and OPI PSRAM. We used the COM/UART connector with USB CDC On Boot disabled and a built-in partition scheme.
 
 ## 2. Task 1: The sensor
@@ -113,146 +113,85 @@ Predictions recorded beforehand: see `docs/task7_8_predictions.md` (prediction v
 > TODO 1 `quantise_tensor`, TODO 2a `calibrate`, TODO 2b `quantise`, TODO 3 `int_forward`,
 > TODO 4 `fake_quant`. Explain all five.
 
+> All five function bodies are Shraddha's (commit `0e51815`, per `git blame`). Every statement below was checked against the
+> committed notebook code, `doorbell_gesture/mlp.h`, `export_model.py` and the committed notebook outputs.
+
 ### 10.1 TODO 1: `quantise_tensor(W, bits)`
+Turns one float weight matrix into small integers plus one scale. The scale is chosen so the largest weight lands exactly on the
+largest allowed integer; every weight is then divided by the scale, rounded to the nearest integer (halves go up, as on the
+board) and stored as int8. Afterwards W is approximately Wq × scale.
 
-```python
-def quantise_tensor(W, bits):
-    """Symmetric, per-tensor quantisation of a weight matrix.
-    Returns (Wq, scale): Wq is an int8 array with values in -(2**(bits-1)-1) .. +(2**(bits-1)-1),
-    and W is approximately Wq * scale.
-    Clues: qmax = 2**(bits-1) - 1. The scale maps the largest |W| onto qmax.
-    Round with np.floor(v + 0.5) (that is what the board does), then clip, then .astype(np.int8)."""
+| Line(s) | What it does and why |
+|---|---|
+| `qmax=2**(bits-1) - 1` | The largest integer magnitude a signed `bits`-bit weight may use: 127 at 8 bits, 31 at 6, 7 at 4, 3 at 3 and 1 at 2. The range is kept symmetric (for example -127..127, never -128), which is why the zero point can stay 0 (Q2). |
+| `s=np.max(np.abs(W))/qmax` | One scale for the whole matrix (per-tensor). Dividing the largest absolute weight by `qmax` makes that weight land exactly on ±`qmax`, so every weight fits and one integer step is worth `s` in real units. |
+| `if not(s): s=1.0` | Guard for an all-zero matrix: the scale would be 0 and the next line would divide by zero. Any non-zero scale works there, because every weight then becomes 0. |
+| `Wq=np.clip(np.floor(W/s + 0.5),`<br>`-qmax, qmax).astype(np.int8)` | `W/s` is each weight measured in grid steps. `np.floor(v + 0.5)` rounds to the nearest integer with halves going up: the docstring says this is what the board does, and `mlp.h` states that its "round" is `floor(x + 0.5)` in float32 so NumPy can match the board exactly. The clip to ±`qmax` is a safety net (by construction no weight exceeds `qmax` steps) that guarantees the range before the cast. `.astype(np.int8)` stores each weight in one byte, even at 2 bits, which is why Q12 is about packing. |
+| `return Wq, s` | Returns the integers and their scale. The Task 3 check (cell 11) confirms it: at 8 bits the largest error is 0.0011594044, just under half a step (s/2 = 0.0011594403), and at 2 bits only -1, 0 and 1 are used. |
 
-    # raise NotImplementedError("TODO 1: quantise_tensor")
-    qmax=2**(bits-1) - 1
-    s=np.max(np.abs(W))/qmax
-    if not(s): s=1.0
-    Wq=np.clip(np.floor(W/s + 0.5), -qmax, qmax).astype(np.int8)
+Drafted with an AI tool and reviewed by Shraddha PS (Member 3); see LLM log row 12.
 
-    return Wq, s
-```
-
-Compute `qmax = 2**(bits-1) - 1` for the symmetric range. Divide the largest absolute weight by `qmax` to get one scale for the tensor. Use 1.0 as the scale if every weight is zero. Divide the weights by the scale, round with `floor(v + 0.5)`, clip to the symmetric limits and cast to int8. Return the integer array and scale.
 ### 10.2 TODO 2a: `calibrate(params, Xcal)`
+Activations have no fixed range, so this runs the float model on calibration windows and records the largest value entering each
+layer. Those three maxima later set the 8-bit activation scales.
 
-```python
-def calibrate(params, Xcal):
-    """Run the FLOAT model on calibration data and return, for every layer, the largest |value|
-    that flows INTO it: [max|input|, max of layer-0 output after ReLU, max of layer-1 output after ReLU]."""
-    act_maxima=[]
-    act_maxima.append(np.max(np.abs(Xcal))) # append the max to the activation maxima list
+| Line(s) | What it does and why |
+|---|---|
+| `act_maxima=[]`<br>`act_maxima.append(np.max(np.abs(Xcal)))` | The first entry is the largest absolute value of the normalised input, the range entering layer 0. The input can be negative, so the absolute value matters here. Our run gave 9.93 (cell 14). |
+| `for i in range(2):` | Loops over the two hidden layers only. The last layer's output feeds no further layer, so it needs no 8-bit range. The `2` is fixed for this 600 → 64 → 32 → 6 network. |
+| `W,b = params[i]`<br>`Z = Xcal @ W.T + b`<br>`A=np.maximum(Z,0)` | Runs layer i of the float model on all calibration windows at once: the same matrix product, bias and ReLU as `float_forward`. |
+| `act_maxima.append(np.max(np.abs(A)))` | Records the largest value leaving layer i, which is the value entering layer i+1. After ReLU every value is at least 0, so `np.abs` changes nothing here. Our run gave 28.97 and 41.39. |
+| `Xcal=A` | Feeds the activations forward so the next iteration measures the next layer. |
+| `return act_maxima` | Three maxima, one per layer input. The calibration set is 300 training windows picked with a fixed seed (cell 14). Because the plain maximum is used, a test value above it is clipped: to ±127 by `quantise_input` at the input, and to 127 by `int_forward` in the hidden layers. |
 
-    for i in range(2):
-        W,b = params[i]
-        Z = Xcal @ W.T + b
-        A=np.maximum(Z,0)
-        act_maxima.append(np.max(np.abs(A)))
-        Xcal=A
+Drafted with an AI tool and reviewed by Shraddha PS (Member 3); see LLM log row 12.
 
-    return act_maxima
-```
-
-Record the absolute maximum of the calibration inputs. For each hidden layer, compute `Xcal @ W.T + b`, apply ReLU, record the activation maximum and use that activation as the next layer's input. Return the three input ranges in layer order.
 ### 10.3 TODO 2b: `quantise(params, act_max, bits)`
+Builds the whole integer model: for every layer it quantises the weights with TODO 1, sets the 8-bit scale of the activations coming
+in, and converts the float bias into an int32 in the same units as the layer's integer accumulator.
 
-```python
-def quantise(params, act_max, bits):
-    """Post-training quantisation of the whole model.
-    For every layer i, return a dict with:
-      Wq        int8 weights from quantise_tensor(W, bits)
-      w_scale   their scale
-      in_scale  scale of the 8-bit activations coming INTO layer i  (= act_max[i] / 127)
-      bq        int32 bias. Clue: the accumulator of layer i counts in units of in_scale * w_scale,
-                so the bias must be expressed in the same units before it is added.
-    Activations are always 8-bit; only the weights use `bits`."""
-    # ===== TODO 2b =====
-    layers = []
-    for i, (W, b) in enumerate(params):
-        Wq, w_scale = quantise_tensor(W, bits)
-        in_scale = np.float32(act_max[i] / 127)
-        bq = np.floor(b / (in_scale * w_scale) + 0.5).astype(np.int32)
-        layers.append({
-            'Wq': Wq,
-            'w_scale': w_scale,
-            'in_scale': in_scale,
-            'bq': bq
-        })
+| Line(s) | What it does and why |
+|---|---|
+| `layers = []`<br>`for i, (W, b) in enumerate(params):` | Builds one dictionary per layer, in order. |
+| `Wq, w_scale = quantise_tensor(W, bits)` | Quantises the weight matrix with TODO 1 at the requested bit width (8, 6, 4, 3 or 2). |
+| `in_scale = np.float32(act_max[i] / 127)` | Activations are always 8-bit, whatever `bits` is: the calibrated maximum entering layer i maps onto 127. It is kept as float32, the precision the board uses for its scales (`export_model.py` writes them as float32). |
+| `bq = np.floor(b / (in_scale * w_scale)`<br>`+ 0.5).astype(np.int32)` | The accumulator adds products of an input integer (worth `in_scale`) and a weight integer (worth `w_scale`), so it counts in units of `in_scale * w_scale` (Q3). Dividing the float bias by that unit puts it in the same units, so it can be added straight to the accumulator, rounded half-up like everything else. It must be int32: these units are tiny, so the numbers are large. In `model_ptq8.npz` the largest absolute bias per layer is 1190, 502 and 182, beyond the int8 limit of 127. `export_model.py` checks that every bias fits in int32. |
+| `layers.append({'Wq': Wq, 'w_scale': w_scale,`<br>`'in_scale': in_scale, 'bq': bq})` | Stores what `int_forward` and the board need for each layer. `save_int` (cell 26) writes these four keys per layer into the model files. |
+| `return layers` | The same function is used for PTQ on the float weights (Task 4) and, after QAT, on the fine-tuned weights with the same `ACT_MAX` (cell 23), so both paths quantise identically. |
 
-    return layers
-```
+Drafted with an AI tool and reviewed by Shraddha PS (Member 3); see LLM log row 12.
 
-For each layer, quantise its weights with `quantise_tensor`. Divide its calibrated input range by 127 to get the activation scale. Divide the biases by the product of the input and weight scales, round and cast to int32. Store the weights, bias and both scales in the layer record, then return the list of records.
 ### 10.4 TODO 3: `int_forward(layers, Xq)`
+Runs the quantised model using only integers between layers: integer dot products plus the int32 bias, then a rescale back to
+8 bits (with ReLU) for the next layer. Only the last layer is turned back into real-valued scores. It follows the same steps as the
+board's plain `c` kernel in `mlp.h`.
 
-```python
-def int_forward(layers, Xq):
-    """Integer-only inference on quantised inputs."""
-    for i, layer in enumerate(layers):
-        Wq = layer['Wq'].astype(np.int32)
-        bq = layer['bq'].astype(np.int32)
+| Line(s) | What it does and why |
+|---|---|
+| `for i, layer in enumerate(layers):`<br>`Wq = layer['Wq'].astype(np.int32)`<br>`bq = layer['bq'].astype(np.int32)` | Goes layer by layer. The int8 weights are widened to int32 before multiplying: one int8 × int8 product can reach 127 × 127 = 16,129, and layer 0 adds up 600 of them, far beyond int8 but within int32 (the code comment: "Accumulate in int32 to prevent int8 overflow"). |
+| `acc = Xq.astype(np.int32) @ Wq.T + bq` | Integer dot products plus the int32 bias, all in units of `in_scale * w_scale`. This is exact integer arithmetic, step 3 in `mlp.h`: `acc = bias_q + sum(w_q * a_q)`. |
+| `M = np.float32(layer['in_scale'] * layer['w_scale']`<br>`/ layers[i + 1]['in_scale'])` | For hidden layers, the requantisation multiplier. The real value is acc × in_scale × w_scale; dividing by the next layer's `in_scale` turns it into the next layer's 8-bit input units. `mlp.h` defines `REQUANT[layer]` with the same formula. |
+| `Xq = np.clip(np.floor(acc.astype(np.float32) * M`<br>`+ 0.5), 0, 127).astype(np.int8)` | Rescales, rounds half-up and converts back to int8. The lower clip at 0 is the ReLU (negative values become 0); the upper clip at 127 saturates anything above the calibrated range. The board's `c` kernel does the same: `floorf((float)acc * REQUANT[l] + 0.5f)`, clamped to 0..127. That is why kernel `c` gave the same answer as `int_forward` on 120/120 windows for ptq8, ptq2 and qat2 (Q6, Table 2). ESP-NN (`ansi`, `simd`) does this step with a fixed-point multiplier and a shift instead, which is why it sometimes differs (Q10). |
+| `scores = (acc.astype(np.float32)`<br>`* np.float32(layer['in_scale'])`<br>`* np.float32(layer['w_scale']))` | Last layer: no ReLU and no requantisation; the accumulator is scaled back to real-valued class scores (on the board: `acc * OUT_SCALE`, always with the plain loop). The predicted gesture is the `argmax`, which this positive scaling does not change. |
+| `return scores` | Scores for the 6 classes. The Task 3 check (cell 17): at 8 bits the integer path gives the same answer as the float model on 100.0% of windows (accuracy 0.933 for both). |
 
-        # Accumulate in int32 to prevent int8 overflow.
-        acc = Xq.astype(np.int32) @ Wq.T + bq
+Drafted with an AI tool and reviewed by Shraddha PS (Member 3); see LLM log row 12.
 
-        if i < len(layers) - 1:
-            # Requantisation multiplier for the next layer.
-            M = np.float32(
-                layer['in_scale'] * layer['w_scale']
-                / layers[i + 1]['in_scale']
-            )
-
-            # Requantise and apply ReLU.
-            Xq = np.clip(
-                np.floor(acc.astype(np.float32) * M + 0.5),
-                0,
-                127
-            ).astype(np.int8)
-
-        else:
-            # Convert final accumulator into floating-point scores.
-            scores = (
-                acc.astype(np.float32)
-                * np.float32(layer['in_scale'])
-                * np.float32(layer['w_scale'])
-            )
-
-    return scores
-```
-
-Cast the inputs, weights and bias to int32 before computing `Xq @ Wq.T + bq`. For each hidden layer, multiply the accumulator by the current input and weight scales divided by the next input scale. This implementation uses a float32 multiplier, rounds with `floor(v + 0.5)`, and clips to `[0, 127]` to combine ReLU with conversion back to int8. For the output layer, multiply by the input and weight scales to return real-valued scores.
 ### 10.5 TODO 4: `fake_quant(x, maxabs, bits)`
+Used during QAT. In the forward pass it snaps values onto the same integer grid as `quantise_tensor` (same scale, rounding and
+clipping) but keeps them as floats, so the network trains on exactly the values the integer model will use. In the backward pass
+it lets gradients through as if no rounding had happened (the straight-through estimator).
 
-```python
-def fake_quant(x, maxabs, bits):
-    """For QAT, in PyTorch. Forward pass: return x rounded onto the `bits`-bit grid
-    (same scale, rounding and clipping as quantise_tensor, but the result stays float).
-    Backward pass: the gradient must flow as if there were no rounding (the straight-through
-    estimator). Clue: return x + (q - x).detach(). Ask an LLM why this one line does both jobs."""
+| Line(s) | What it does and why |
+|---|---|
+| `qmax = 2 ** (bits - 1) - 1` | The same symmetric limit as TODO 1. |
+| `scale = torch.as_tensor(maxabs / qmax,`<br>`dtype=x.dtype, device=x.device)` | One step size, from the same formula as `quantise_tensor` (weights) and `quantise` (activations: act_max / 127 at 8 bits). `maxabs` arrives as a NumPy float32 for activations (`ACT_MAX`) and as a torch tensor for weights, so it is turned into a tensor with the dtype and device of `x`. This conversion fixed the `torch.clamp` TypeError recorded in LLM log row 6. |
+| `scale = torch.clamp(scale,`<br>`min=torch.finfo(x.dtype).eps)` | Keeps the scale above zero so `x / scale` cannot divide by zero; it plays the role of the `s=1.0` guard in TODO 1. |
+| `q = torch.clamp(torch.floor(x / scale + 0.5),`<br>`-qmax, qmax) * scale` | Rounds onto the grid with the same half-up rule and clips to ±`qmax`, then multiplies back by the scale. `q` is a float tensor that holds only values the integer model can represent. For activations the clip matches the saturation in `quantise_input` and `int_forward`. |
+| `return x + (q - x).detach()` | The straight-through estimator. Forward: x + (q - x) = q, so the network sees the rounded values. Backward: `.detach()` removes (q - x) from the gradient, so the gradient passes through x unchanged, as if there were no rounding (Q5). |
+| caller, `MLP.forward` (cell 7):<br>`fake_quant(fc.weight,`<br>`fc.weight.detach().abs().max(), self.fq['bits'])` | Where it is used: with `fq` set, the weights pass through at `bits` using their current largest absolute value (recomputed every step, as `quantise_tensor` will do on the final weights), and the input and hidden activations pass through at 8 bits using the calibrated `ACT_MAX`. |
 
-    qmax = 2 ** (bits - 1) - 1
-
-    # Convert scale to a tensor matching x's dtype and device.
-    scale = torch.as_tensor(
-        maxabs / qmax,
-        dtype=x.dtype,
-        device=x.device
-    )
-    scale = torch.clamp(scale, min=torch.finfo(x.dtype).eps)
-
-    # Quantise and dequantise.
-    q = torch.clamp(
-        torch.floor(x / scale + 0.5),
-        -qmax,
-        qmax
-    ) * scale
-
-    # Straight-Through Estimator.
-    return x + (q - x).detach()
-```
-
-Compute the symmetric bound `qmax` and convert `maxabs / qmax` to a tensor on the same device and with the same dtype as `x`. Clamp the scale to at least machine epsilon. Divide by the scale, round, clip and multiply by the scale to put `q` back in float units. Return `x + (q - x).detach()` so training sees the rounded values in the forward pass and gradients flow through `x` in the backward pass.
-
-The implemented functions are in [the notebook](../doorbell_gesture.ipynb) under Tasks 3 and 5.
+Drafted with an AI tool and reviewed by Shraddha PS (Member 3); see LLM log row 12.
 
 ## 11. What broke, and how we fixed it
 Rows 1–6 draw on `docs/setup_log.md`. Rows 7–9 draw on the quantisation and board setup entries in `docs/llm_log.md`.
@@ -270,15 +209,24 @@ Rows 1–6 draw on `docs/setup_log.md`. Rows 7–9 draw on the quantisation and 
 | 9 | The Custom partition scheme failed to compile because `partitions.csv` was missing | Rhea (M4) | Switched to a built-in partition scheme. Arduino completed the upload and verified the flash write. |
 
 ## 12. LLM log
-The [team LLM log](llm_log.md) records each question, the advice and how we checked it. For deployment, Codex helped identify the gesture sketch, troubleshoot COM/UART and the partition scheme, explain the checkpoint export workflow, and draft demo narration. The initial setup assumed native USB and omitted the partition setting. The working setup used COM/UART and a built-in scheme. We checked the final performance claims against the board result files.
+The full [team LLM log](llm_log.md) goes into the report unshortened: every row of every member (rows 1–12), the reminders, the "Where the LLM was wrong" list and the correction note for row 7.
 
 ## 13. Who did what
-- **Anushka Sharan (Member 1) — Data and baseline.** Set up the Team 15 data, produced the gesture plots, and ran the float baseline. Generated the deployment checkpoints from the team notebook and helped with the initial Wokwi validation, submission checker and Task 7–8 prediction log.
-- **Varsha VS (Member 2) — Validation and coordination.** Owns reviewing the Wokwi pre-validation evidence, checking the reproducibility of model and result files, coordinating the report and LLM log, and checking the demo video, its sharing settings and the final submission checklist.
-- **Shraddha PS (Member 3) — Quantisation and models.** Implemented symmetric quantisation, activation calibration, int32 bias conversion, integer inference and QAT with the straight-through estimator. Checked 8-bit prediction agreement with float and compared PTQ with QAT across weight precisions.
-- **Rhea Parthiban (Member 4) — Physical board and hardware analysis.** Configured the ESP32-S3, uploaded and measured all four models, checked board predictions against NumPy, and compared memory placements and ESP-NN kernels. Prepared the PTQ2 and QAT2 board demonstration and the PTQ8 shipping recommendation.
+Video: https://drive.google.com/file/d/1m-2EGP7LQrvTk6uorXIQrapQizXdIQmd/view?usp=drive_link
 
-Supporting commits and files are listed in the [team contributions](contributions.md).
+- **Anushka Sharan (Member 1) — Data and baseline.** Set `TEAM = 15` in the notebook, produced the Task 1 gesture plot and ran the Task 2 float baseline (`model_float.npz`; 0.933, 112 of 120 held-out windows). Generated `model_ptq8.npz`, `model_ptq2.npz` and `model_qat2.npz` on her laptop, with the notebook outputs through the Task 6 save cell. Regenerated `ptq_vs_qat.png` to match the committed results. Wrote `scripts/check_submission.py` and the docs: setup log, submission checklist, Task 7 and 8 predictions (recorded before any board results) with their scoring against `results_*.json`, and the report skeleton with Tables 1–5. Ran the Wokwi compile checks and the Wokwi smoke test. Wrote LLM log rows 1–3 and 12.
+  Commits and files: `64ee8dc`: `TEAM = 15`, `gestures.png`, `model_float.npz`, notebook Tasks 1–2. `0124b77`: the three quantised `.npz` files and notebook outputs through the Task 6 save cell. `fe812f3`, `c97e984`, `5c6af8b`, `26539e6`: `scripts/check_submission.py`, `docs/setup_log.md`, `docs/submission_checklist.md`, `docs/task7_8_predictions.md`, `docs/report_skeleton.md`, `docs/llm_log.md`, `docs/contributions.md`, `wokwi/`. `6251ad7`: Wokwi smoke test. `1e474e3`: regenerated `ptq_vs_qat.png`.
+  Video part: Introduces the team and project, shows `gestures.png` and the six gestures, explains the data (100 samples × 6 channels, per-channel normalisation, 600-64-32-6 MLP) and shows the float baseline result (112/120, 93.3%).
+- **Varsha VS (Member 2) — Validation and coordination.** Owns reviewing the Wokwi pre-validation evidence, checking the reproducibility of model and result files, coordinating the report and LLM log, and checking the demo video, its sharing settings and the final submission checklist.
+  Video part: Explain validation, Wokwi pre-checks and board setup troubleshooting.
+- **Shraddha PS (Member 3) — Quantisation and models.** Wrote the quantiser and its five TODO functions (TODO 1 `quantise_tensor`, 2a `calibrate`, 2b `quantise`, 3 `int_forward`, 4 `fake_quant`): symmetric per-tensor weight quantisation, activation calibration, int32 bias quantisation, integer-only inference, and fake quantisation with the straight-through estimator for QAT. Completed Tasks 3 to 5 with the Q2–Q5 answers: validated 8-bit PTQ against the float baseline, evaluated PTQ at 8, 6, 4, 3 and 2 bits, ran QAT and made the first PTQ-versus-QAT plot. Wrote LLM log rows 4–7 and her video part. The committed `model_ptq8.npz`, `model_ptq2.npz` and `model_qat2.npz` were generated from this code on Anushka's laptop (`0124b77`).
+  Commits and files: `0e51815`: `doorbell_gesture.ipynb` (quantiser, five TODO functions, Tasks 3–5, Q2–Q5 answers) and the first `ptq_vs_qat.png` (regenerated by Anushka in `1e474e3`). `0342451`: `docs/llm_log.md` rows 4–7 and the Member 3 row of `docs/contributions.md`.
+  Video part: Explain the quantisation pipeline, how scales and int32 biases are used in integer inference, the difference between PTQ and QAT, and the effect of reducing weight precision on accuracy.
+- **Rhea Parthiban (Member 4) — Physical board and hardware analysis.** Configured the ESP32-S3, uploaded and measured all four models, checked board predictions against NumPy, and compared memory placements and ESP-NN kernels. Prepared the PTQ2 and QAT2 board demonstration and the PTQ8 shipping recommendation.
+  Commits and files: `332b4e3`: notebook Tasks 6–9 outputs and Q6–Q13 answers, the four `results_*.json` board result files, `doorbell_gesture/model.h`, `placement.png` and `verdict.png`. `c46b8d2`: `docs/member1-handoff.md` and notebook baseline observations. `a9df1dc`: `docs/llm_log.md` rows 8–11. `8161953`, `b2fb4e0`, `f7b7db3`, `8696eb4`: `docs/report_skeleton.md`, `docs/contributions.md`, `docs/submission_checklist.md`, `docs/team15-report.pdf` and the video link.
+  Video part: Demonstrate `ptq2` and `qat2` on the board, explain placement and SIMD timings, and present the shipping recommendation.
+
+The same entries, with the planned roles, are in the [team contributions](contributions.md).
 
 ## Appendix: the four plots
 | Figure | File | Made by |

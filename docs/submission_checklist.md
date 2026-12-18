@@ -47,9 +47,9 @@ Status key: ✅ done · 🟡 partly done · ❌ not started / missing · ❓ unk
 |---|---|---|---|
 | Q1 | Gestures in the plot; why accel is never zero | **Member 1** | ✅ drafted in `docs/report_skeleton.md` from notebook cell 5 and `gestures.png` |
 | Q2 | Scale and zero point | **Member 3** | ✅ included in the Markdown report |
-| Q3 | Why int32 bias in `in_scale*w_scale` units | **Member 3** | ✅ included in the Markdown report |
+| Q3 | Why int32 bias in `in_scale*w_scale` units | **Member 3** | ✅ included in the Markdown report; notebook bias formula corrected to match the code (LLM log row 12) |
 | Q4 | Where PTQ broke | **Member 3** | ✅ included in the Markdown report |
-| Q5 | Why QAT recovers; STE forward/backward | **Member 3** | ✅ included in the Markdown report |
+| Q5 | Why QAT recovers; STE forward/backward | **Member 3** | ✅ included in the Markdown report; notebook QAT 2-bit figure corrected from 82.5% to 83.3% (LLM log row 12) |
 | Q6 | Board vs `int_forward` with kernel c | **Member 4** | ✅ included in the Markdown report |
 | Q7 | Warm vs cold, cache size vs weight size | **Member 4**, co-write **Member 2** (suggested) | ✅ included in the Markdown report |
 | Q8 | What fits in SRAM; 2 MB model | **Member 4**, co-write **Member 2** (suggested) | ✅ included in the Markdown report |
@@ -63,9 +63,9 @@ Status key: ✅ done · 🟡 partly done · ❌ not started / missing · ❓ unk
 
 | Piece | Owner | Status |
 |---|---|---|
-| Five TODO functions explained (TODO 1, 2a, 2b, 3, 4) | Member 3 (author), all must understand | ✅ Implementations and explanations included in the report draft |
+| Five TODO functions explained (TODO 1, 2a, 2b, 3, 4) | Member 3 (author), all must understand | ✅ `docs/report_skeleton.md` §10 and the report PDF: drafted with an AI tool from the committed code and reviewed by Shraddha PS (`docs/llm_log.md` row 12) |
 | What broke and how it was fixed | everyone → Member 2 collects | ✅ Includes setup, quantisation and Member 4 board troubleshooting |
-| LLM log (`docs/llm_log.md`) | everyone fills own rows → Member 2 | ✅ Includes all documented roles and the baseline verification handoff |
+| LLM log (`docs/llm_log.md`) | everyone fills own rows → Member 2 | ✅ Includes all documented roles and the baseline verification handoff: rows 1–3 Anushka, 4–7 Shraddha, 8–11 Rhea, 12 the Member 3 explanations, plus the correction note for row 7. The report PDF reproduces the full log |
 | Task 7/8 predictions recorded before results | Member 2 | ✅ `docs/task7_8_predictions.md` (2026-12-11 18:29 +0530, before any results existed); "Actual" and "Right?" filled from `results_*.json` on 2026-12-17 |
-| Who did what (`docs/contributions.md`) | everyone fills own row → Member 2 | ✅ Contributions and planned video segments recorded |
+| Who did what (`docs/contributions.md`) | everyone fills own row → Member 2 | ✅ Contributions and planned video segments recorded; commit hashes from `git log` for Anushka, Shraddha and Rhea |
 | Wokwi pre-validation notes | Member 2 | ✅ `wokwi/README.md`: compile checks (2026-12-11) and simulator smoke test passed (2026-12-17); no Wokwi timing used as evidence |

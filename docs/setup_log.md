@@ -58,6 +58,11 @@ Python. arduino-cli and the esp32 core were already present before this session.
 - The simulated `BENCH` time (~62,883 µs) is **not valid evidence**. The physical board measured ~3,260 µs (kernel `c`, SRAM, warm) for the team int8 models; the simulator ran the demo-model build, so the two numbers are not even for the same model.
 - The serial port was not used. No board was connected or flashed from this laptop.
 
+## Physical board upload (Member 4's Windows laptop)
+As reported by Rhea Parthiban (Member 4). The physical ESP32-S3 was uploaded and benchmarked from her laptop, not this one.
+- Arduino IDE **2.3.10**, ESP32 core by Espressif Systems **3.3.12**.
+- Board runner: Python 3.11.6 and pyserial 3.5.
+
 ## Errors and fixes
 | What happened | Fix |
 |---|---|
