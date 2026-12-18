@@ -10,8 +10,8 @@ Status key: ✅ done · 🟡 partly done · ❌ not started / missing · ❓ unk
 
 | # | Deliverable | Owner | Status | What is still needed |
 |---|---|---|---|---|
-| D1 | **Video, 3–5 min**, Google Drive, "anyone with the link" | Member 2 coordinates; Member 4 runs the board; **every member speaks** | ❓ | Board runs for all four models are done (`results_*.json`, commit `332b4e3`). The video itself is not recorded in the repo: confirm with the team that it is recorded, shows the board running at least `ptq2` and `qat2` with `INFO` and `run_on_board.py` finishing, and that every member speaks. |
-| D2 | **PDF report** | Member 2 assembles | 🟡 | The Markdown report includes Q1–Q13, the five TODO explanations, experiment tables, troubleshooting and contributions. Add the final video link and verify the physical Arduino IDE/core versions if available, then export the PDF. |
+| D1 | **Video, 3–5 min**, Google Drive, "anyone with the link" | Member 2 coordinates; Member 4 runs the board; **every member speaks** | ❓ | [Team 15 demonstration on Google Drive](https://drive.google.com/file/d/1m-2EGP7LQrvTk6uorXIQrapQizXdIQmd/view). Playback, duration and sharing settings are unverified. |
+| D2 | **PDF report** | Member 2 assembles | ✅ | The [exported report](team15-report.pdf) includes Q1–Q13, the five TODO explanations, experiment tables, troubleshooting, contributions and the video link. |
 | D3 | **GitHub link** | Member 2 checks; file owners commit | ✅ | Required models, board results and notebook outputs are committed. |
 
 ## 2. GitHub contents (D3)

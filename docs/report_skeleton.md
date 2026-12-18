@@ -2,7 +2,7 @@
 
 AI255TBD Edge AI · Assignments 3 and 4 (combined) · **Team 15 "Perceptron"**
 Members: Anushka Sharan (Member 1) · Varsha VS (Member 2) · Shraddha PS (Member 3) · Rhea Parthiban (Member 4)
-Video link: pending the final shared Google Drive link · GitHub: https://github.com/sponaiyur/edge-ai-assignments-3-4 · Commit measured: 332b4e3
+Video: [Team 15 demonstration on Google Drive](https://drive.google.com/file/d/1m-2EGP7LQrvTk6uorXIQrapQizXdIQmd/view) · GitHub: https://github.com/sponaiyur/edge-ai-assignments-3-4 · Commit measured: 332b4e3
 
 Hardware measurements in Tasks 6–9 come from the physical board result files.
 
